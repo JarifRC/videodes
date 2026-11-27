@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Video Downloader</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #4f46e5 0%, #9333ea 50%, #c026d3 100%);
+            --btn-gradient: linear-gradient(90deg, #a855f7 0%, #d946ef 100%);
+            --text-dark: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f8fafc;
+            color: var(--text-dark);
+        }
+
+        /* Barra de navegación superior */
+        header {
+            background: #ffffff;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: #1e1b4b;
+        }
+
+        .logo-icon {
+            background: #6366f1;
+            color: white;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .badge-platforms {
+            background: var(--btn-gradient);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* Sección principal con degradado */
+        .hero {
+            background: var(--bg-gradient);
+            padding: 50px 20px 70px;
+            text-align: center;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+
+        .hero p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+
+        .downloader-box {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Input y botón Pegar */
+        .input-group {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            margin-bottom: 14px;
+        }
+
+        .input-group input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 12px 14px;
+            font-size: 1rem;
+            color: #334155;
+            outline: none;
+        }
+
+        .btn-paste {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            color: #4f46e5;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s;
+        }
+
+        .btn-paste:hover {
+            background: #f1f5f9;
+        }
+
+        /* Botón principal Descargar */
+        .btn-download {
+            width: 100%;
+            background: var(--btn-gradient);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            transition: transform 0.15s, opacity 0.2s;
+        }
+
+        .btn-download:active {
+            transform: scale(0.98);
+        }
+
+        /* Área de resultados */
+        #result-area {
+            max-width: 600px;
+            margin: -35px auto 40px;
+            padding: 0 20px;
+        }
+
+        .card-result {
+            background: white;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            display: none;
+            text-align: center;
+        }
+
+        .loader {
+            display: none;
+            margin: 20px auto;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #9333ea;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .download-option {
+            display: block;
+            background: #10b981;
+            color: white;
+            text-decoration: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            margin-top: 12px;
+        }
+
+        .info-section {
+            max-width: 600px;
+            margin: 30px auto;
+            padding: 0 20px;
+            text-align: center;
+            color: #64748b;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <div class="logo-icon">↓</div>
+            <span>SAVEVID</span>
+        </div>
+        <div class="badge-platforms">TikTok • YT • IG • X</div>
+    </header>
+
+    <section class="hero">
+        <h1>Descargar videos sin marca de agua</h1>
+        <p>Pega el enlace de TikTok, Instagram, YouTube, X o Facebook</p>
+
+        <div class="downloader-box">
+            <div class="input-group">
+                <input type="url" id="videoUrl" placeholder="Pegar enlace aquí..." required>
+                <button type="button" class="btn-paste" onclick="pegarEnlace()">
+                    📋 Pegar
+                </button>
+            </div>
+            <button type="button" class="btn-download" onclick="procesarVideo()">
+                Descargar
+            </button>
+        </div>
+    </section>
+
+    <div id="result-area">
+        <div class="loader" id="loader"></div>
+        <div class="card-result" id="cardResult">
+            <h3 id="videoTitle">Video listo para descargar</h3>
+            <p id="platformDetected" style="color: #64748b; font-size: 0.85rem; margin-top: 4px;"></p>
+            <div id="downloadLinks"></div>
+        </div>
+    </div>
+
+    <div class="info-section">
+        <p><strong>Nota técnica para GitHub:</strong> Esta interfaz detecta automáticamente la plataforma y está lista para conectarse a tu endpoint de API (como una instancia de Cobalt o un backend propio en Python/Node.js).</p>
+    </div>
+
+    <script>
+        // Función para leer el portapapeles al tocar "Pegar"
+        async function pegarEnlace() {
+            try {
+                const texto = await navigator.clipboard.readText();
+                document.getElementById('videoUrl').value = texto;
+            } catch (err) {
+                alert('Tu navegador bloqueó el acceso automático al portapapeles. Pega el enlace manualmente.');
+            }
+        }
+
+        // Detecta de qué plataforma proviene el enlace
+        function detectarPlataforma(url) {
+            if (url.includes('tiktok.com')) return 'TikTok';
+            if (url.includes('youtube.com') || url.includes('youtu.be')) return 'YouTube';
+            if (url.includes('instagram.com')) return 'Instagram';
+            if (url.includes('twitter.com') || url.includes('x.com')) return 'X (Twitter)';
+            if (url.includes('facebook.com') || url.includes('fb.watch')) return 'Facebook';
+            return 'Plataforma desconocida';
+        }
+
+        async function procesarVideo() {
+            const urlInput = document.getElementById('videoUrl').value.trim();
+            const loader = document.getElementById('loader');
+            const cardResult = document.getElementById('cardResult');
+            const downloadLinks = document.getElementById('downloadLinks');
+            const platformDetected = document.getElementById('platformDetected');
+
+            if (!urlInput) {
+                alert('Por favor, pega un enlace válido primero.');
+                return;
+            }
+
+            const plataforma = detectarPlataforma(urlInput);
+            cardResult.style.display = 'none';
+            loader.style.display = 'block';
+
+            try {
+                /* * AQUÍ SE CONECTA CON EL BACKEND / API:
+                 * Ejemplo usando la estructura de una API tipo Cobalt (debes poner la URL de tu servidor o API):
+                 * 
+                 * const response = await fetch('https://TU-SERVIDOR-O-API.com/api/json', {
+                 *     method: 'POST',
+                 *     headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                 *     body: JSON.stringify({ url: urlInput })
+                 * });
+                 * const data = await response.json();
+                 */
+
+                // Simulación visual de respuesta (reemplazar con el bloque fetch de arriba)
+                await new Promise(resolve => setTimeout(resolve, 1200));
+
+                loader.style.display = 'none';
+                cardResult.style.display = 'block';
+                platformDetected.textContent = `Plataforma detectada: ${plataforma}`;
+                
+                downloadLinks.innerHTML = `
+                    <p style="margin-top: 12px; font-size: 0.9rem; color: #ef4444;">
+                        ⚠️ Conecta una API en el código JS para obtener el archivo .mp4 real.
+                    </p>
+                    <a href="${urlInput}" target="_blank" class="download-option">
+                        Abrir enlace original (${plataforma})
+                    </a>
+                `;
+            } catch (error) {
+                loader.style.display = 'none';
+                alert('Error al conectar con el servidor de descarga.');
+            }
+        }
+    </script>
+</body>
+</html>
